@@ -31,6 +31,10 @@
       "require": "./dist/handlers/*.cjs",
       "import": "./dist/handlers/*.js"
     },
+    "./use-cache/redis": {
+      "require": "./dist/use-cache/redis.cjs",
+      "import": "./dist/use-cache/redis.js"
+    },
     "./functions": {
       "require": "./dist/functions/functions.cjs",
       "import": "./dist/functions/functions.js"
@@ -64,6 +68,9 @@
     "*": {
       "*": [
         "dist/handlers/cache-handler.d.ts"
+      ],
+      "use-cache/redis": [
+        "dist/use-cache/redis.d.ts"
       ],
       "functions": [
         "dist/functions/functions.d.ts"

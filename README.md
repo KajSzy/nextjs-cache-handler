@@ -79,7 +79,49 @@ export default CacheHandler;
 
 ---
 
-#### Instrumentation
+##### `use-cache/redis`
+
+> Experimental. Requires Next.js 16 with `cacheComponents: true`.
+
+A Redis handler for the [`cacheHandlers`](https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheHandlers) config, used by `'use cache'`, `'use cache: remote'` and named `'use cache: <name>'` directives. It implements Next.js' `CacheHandler` interface, which is unrelated to the `Handler` interface of the handlers above, so it is a separate export.
+
+```js
+// next.config.ts
+const nextConfig = {
+  cacheComponents: true,
+  cacheHandler: require.resolve("./cache-handler.mjs"), // static shells, route handlers
+  cacheHandlers: {
+    default: require.resolve("./use-cache-handler.mjs"), // 'use cache'
+  },
+  cacheMaxMemorySize: 0,
+};
+```
+
+```js
+// use-cache-handler.mjs
+import createUseCacheRedisHandler from "@fortedigital/nextjs-cache-handler/use-cache/redis";
+import { createClient } from "redis";
+
+const client = createClient({ url: process.env.REDIS_URL });
+client.on("error", () => {});
+if (process.env.NEXT_PHASE !== "phase-production-build") {
+  client.connect().catch(() => {});
+}
+
+export default createUseCacheRedisHandler({
+  client,
+  keyPrefix: "use-cache:",
+});
+```
+
+**Behaviour:**
+
+- Entries are stored as JSON with a base64 value and a TTL from the entry's `expire`.
+- Tag invalidations are stored as timestamps in the `<keyPrefix>__tags__` hash. `revalidateTag(tag, profile)` marks entries stale (served once more while they regenerate), and `updateTag`, `revalidateTag(tag, { expire: 0 })` and `revalidatePath` expire them immediately. Every instance reads this hash, so invalidations apply across instances.
+- While the client is not ready, and during `next build`, reads are misses and writes are skipped. Each Redis call is bounded by `timeoutMs` (default 5000).
+- Register one handler per kind with its own `keyPrefix` (see [`examples/cache-components`](./examples/cache-components)).
+
+## Instrumentation
 
 **Before:**
 
@@ -211,18 +253,18 @@ We aim to keep up with new Next.js releases and will introduce major changes wit
 | `redis` package (node-redis)                         | ✅         | ✅         | Official Redis client - fully supported              |
 | `ioredis` package                                    | ✅         | ✅         | IORedis client - fully supported                     |
 | **Next.js 16 New Features**                          |
-| `cacheHandlers` config (for `'use cache'`)           | ❌         | ❌         | Not yet supported - Help needed                      |
-| `'use cache'` directive                              | ❌         | ❌         | Not yet supported - Help needed                      |
-| `'use cache: remote'` directive                      | ❌         | ❌         | Not yet supported - Help needed                      |
-| `'use cache: private'` directive                     | ❌         | ❌         | Not yet supported - Help needed                      |
-| `cacheComponents`                                    | ❌         | ❌         | Not yet supported - Help needed                      |
+| `cacheHandlers` config (for `'use cache'`)           | N/A        | ✅         | Via `use-cache/redis` (experimental)                 |
+| `'use cache'` directive                              | N/A        | ✅         | Via `use-cache/redis` (experimental)                 |
+| `'use cache: remote'` directive                      | N/A        | ✅         | Via `use-cache/redis` (experimental)                 |
+| `'use cache: private'` directive                     | N/A        | N/A        | Browser-only, never reaches a cache handler          |
+| `cacheComponents`                                    | N/A        | ✅         | Use `cacheHandler` and `cacheHandlers` together      |
 
 **Notes:**
 
 - `revalidateTag()` in Next.js 16 requires a `cacheLife` parameter (`'max'`, `'hours'`, or `'days'`). This is a breaking change from Next.js 15.
 - `cacheLife` profiles are primarily designed for Vercel's infrastructure. Custom cache handlers may not fully differentiate between different `cacheLife` profiles.
 - `updateTag()` is only available in Server Actions, not Route Handlers.
-- The new `cacheHandlers` API and `'use cache'` directives are not yet supported by this package.
+- `'use cache'` entries are stored through `cacheHandlers` with the [`use-cache/redis`](#use-cacheredis) handler. Static shells and route handlers are still stored through `cacheHandler`.
 
 ## Handlers
 

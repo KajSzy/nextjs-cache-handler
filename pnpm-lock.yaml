@@ -27,6 +27,52 @@ importers:
         specifier: ^2.9.14
         version: 2.9.14
 
+  examples/cache-components:
+    dependencies:
+      '@fortedigital/nextjs-cache-handler':
+        specifier: workspace:*
+        version: link:../../packages/nextjs-cache-handler
+      next:
+        specifier: 16.3.8
+        version: 16.3.8(@babel/core@7.28.5)(@playwright/test@1.62.1)(@types/node@26.2.0)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      react:
+        specifier: 19.2.8
+        version: 19.2.8
+      react-dom:
+        specifier: 19.2.8
+        version: 19.2.8(react@19.2.8)
+      redis:
+        specifier: ^5.11.0
+        version: 5.11.0
+    devDependencies:
+      '@playwright/test':
+        specifier: ^1.62.1
+        version: 1.62.1
+      '@tailwindcss/postcss':
+        specifier: ^4
+        version: 4.1.17
+      '@types/node':
+        specifier: ^26
+        version: 26.2.0
+      '@types/react':
+        specifier: 19.2.18
+        version: 19.2.18
+      '@types/react-dom':
+        specifier: 19.2.4
+        version: 19.2.4(@types/react@19.2.18)
+      eslint:
+        specifier: ^9
+        version: 9.39.1(jiti@2.6.1)
+      eslint-config-next:
+        specifier: 16.3.0
+        version: 16.3.0(eslint@9.39.1(jiti@2.6.1))(typescript@5.9.3)
+      tailwindcss:
+        specifier: ^4
+        version: 4.1.17
+      typescript:
+        specifier: ^5
+        version: 5.9.3
+
   examples/redis-minimal:
     dependencies:
       '@fortedigital/nextjs-cache-handler':

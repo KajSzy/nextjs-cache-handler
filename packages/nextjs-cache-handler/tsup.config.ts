@@ -6,6 +6,7 @@ export const tsup = defineConfig({
     "src/handlers/*.ts",
     "src/instrumentation/*.ts",
     "src/functions/*.ts",
+    "src/use-cache/*.ts",
     "src/helpers/redisClusterAdapter.ts",
     "src/helpers/withAbortSignal.ts",
     "src/helpers/withAbortSignalProxy.ts",
